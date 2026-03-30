@@ -274,7 +274,8 @@ def verify_token(raw: str, secret: str):
             return None
         padding = (4 - len(p) % 4) % 4
         return json.loads(base64.b64decode(p + "=" * padding).decode("utf-8"))
-    except Exception:
+    except Exception as e:
+        capture_exception(e, where="verify_token")
         return None
 
 
@@ -313,7 +314,8 @@ async def parse_json_object(req):
     try:
         text = await req.text()
         body = json.loads(text)
-    except Exception:
+    except Exception as e:
+        capture_exception(e, req, None, "parse_json_object")
         return None, err("Invalid JSON body")
 
     if not isinstance(body, dict):
